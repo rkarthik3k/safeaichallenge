@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      ENABLE_CRASH: "1"   # demo only: exposes /crash. Remove for anything real.
+    restart: unless-stopped
+    stop_grace_period: 10s
+    healthcheck:
+      # slim image has no curl, so use python
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 3s
